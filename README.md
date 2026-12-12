@@ -1,1 +1,0 @@
-# Full_Event_Management_System_Shubham-Singh
