@@ -1,1 +1,28 @@
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f2f4fb;color:#1b2150}
 
+nav{background:#25307a;padding:14px 20px;display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none}
+
+nav a:first-child{font-weight:800;margin-right:auto;color:#ffc02e}
+
+main{max-width:860px;margin:auto;padding:20px}
+h1,h2{font-family:'Bricolage Grotesque',sans-serif;line-height:1.15}
+
+.stub{display:flex;background:#fff;margin:14px 0;border-radius:10px;overflow:hidden}
+
+.date{background:#ffc02e;min-width:92px;padding:14px;text-align:center;font-weight:800;border-right:3px dashed #f2f4fb}
+
+.stub>div:last-child{padding:14px 18px;flex:1;min-width:0}
+a{color:#25307a}
+
+input,textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #9aa3cf;border-radius:6px;font:inherit}
+
+button,.btn{background:#25307a;color:#fff;border:0;padding:9px 16px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
+
+form.in{display:inline}
+.msg{background:#fff1c2;padding:10px 14px;border-radius:6px}
+
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+td,th{padding:8px;border-bottom:1px solid #dde;text-align:left}
