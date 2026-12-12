@@ -1,1 +1,64 @@
-
+{% macro stub(e) %}
+<div class=stub><div class=date>{{e.starts[8:10]}}/{{e.starts[5:7]}}<br>{{e.starts[11:]}}</div>
+<div><h2>{{e.title}}</h2>{{e.venue}}, {{e.minutes}} min<br>{{e.taken}} of {{e.capacity}} seats filled{% if e.waiting %}, {{e.waiting}} waiting{% endif %}<br>
+{% endmacro %}
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>CampusPass</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel=stylesheet>
+<link rel=stylesheet href="/style.css">
+<nav><a href="/">CampusPass</a><a href="/mine">My tickets</a><a href="/admin">Organiser</a></nav><main>
+{% for m in get_flashed_messages() %}<p class=msg>{{m}}</p>{% endfor %}
+{% if page == 'home' %}
+<!-- home page -->
+<h1>What’s happening on campus</h1><form><input name=s value="{{s}}" placeholder="Search events"></form>
+{% for e in events %}{{ stub(e) }}
+<a class=btn href="/event/{{e.id}}">View and register</a></div></div>
+{% else %}<p>No events found.</p>{% endfor %}
+{% elif page == 'event' %}
+<!-- event page -->
+{{ stub(e) }}
+<p>{{e.about}}</p>{% if e.notice %}<p class=msg>{{e.notice}}</p>{% endif %}</div></div>
+<form method=post><input type=hidden name=csrf value="{{csrf}}">
+<label>Name<input name=name required></label><label>Email<input type=email name=email required></label>
+<label>Roll number<input name=roll required></label>
+<button>{{'Register' if e.taken < e.capacity else 'Join waitlist'}}</button></form>
+{% elif page == 'ticket' %}
+<!-- ticket page -->
+<h1>{{t.title}}</h1><p>{{t.name}} ({{t.roll}})<br>{{t.venue}}, {{t.starts.replace('T',' at ')}}</p>
+{% if t.notice %}<p class=msg>{{t.notice}}</p>{% endif %}
+{% if t.status=='confirmed' %}<p><b>Seat confirmed.</b> Show this QR at the gate. Bookmark this page.</p><img src="{{qr}}" alt="Entry QR code">
+{% else %}<p class=msg>You are on the waitlist. Reload this page to see if a seat has opened.</p>{% endif %}
+{% if not t.attended %}<form method=post><input type=hidden name=csrf value="{{csrf}}"><button>Cancel registration</button></form>{% endif %}
+{% elif page == 'mine' %}
+<!-- mine page -->
+<h1>My tickets</h1>{% for r in rows %}<p><a href="/ticket/{{r.code}}">{{r.title}}</a>: {{r.status}}</p>
+{% else %}<p>No tickets on this device yet. <a href="/">Browse events</a></p>{% endfor %}
+{% elif page == 'login' %}
+<!-- login page -->
+<h1>Organiser sign in</h1><form method=post><input type=hidden name=csrf value="{{csrf}}">
+<input type=password name=password placeholder=Password required><button>Sign in</button></form>
+{% elif page == 'dashboard' %}
+<!-- dashboard page -->
+<h1>Organiser dashboard</h1><a class=btn href="/admin/edit/0">Create event</a>
+{% for e in events %}{{ stub(e) }}
+{{'Published' if e.published else 'Draft'}}. <a href="/admin/edit/{{e.id}}">Edit</a>, <a href="/admin/people/{{e.id}}">Participants</a></div></div>{% endfor %}
+{% elif page == 'edit' %}
+<!-- edit page -->
+<h1>Event details</h1><form method=post><input type=hidden name=csrf value="{{csrf}}">
+{% for k,label,type in [('title','Title','text'),('venue','Venue','text'),('starts','Starts','datetime-local'),('minutes','Duration in minutes','number'),('capacity','Seats','number')] %}
+<label>{{label}}<input name={{k}} type={{type}} value="{{e.get(k,'')}}" required></label>{% endfor %}
+<label>Description<textarea name=about>{{e.get('about','')}}</textarea></label>
+<label>Update shown to participants<textarea name=notice>{{e.get('notice','')}}</textarea></label>
+<p><label><input type=checkbox name=published style="width:auto" {{'checked' if e.published}}> Published</label></p><button>Save event</button></form>
+{% elif page == 'people' %}
+<!-- people page -->
+<h1>Participants</h1><p>{{rows|selectattr('attended')|list|length}} checked in of {{rows|length}} registered. <a href="?csv=1">Download CSV</a></p>
+<div class=scroll><table><tr><th>Name<th>Roll<th>Email<th>Status<th>Entry</tr>{% for r in rows %}
+<tr><td>{{r.name}}<td>{{r.roll}}<td>{{r.email}}<td>{{r.status}}<td>{% if r.attended %}Present{% elif r.status=='confirmed' %}<a href="/checkin/{{r.code}}">Check in</a>{% endif %}</tr>{% endfor %}</table></div>
+{% elif page == 'checkin' %}
+<!-- checkin page -->
+<h1>{{r.name}} ({{r.roll}})</h1><p>Status: {{r.status}}</p>
+{% if r.attended %}<p class=msg>This ticket was already used.</p>{% elif r.status=='confirmed' %}
+<form method=post><input type=hidden name=csrf value="{{csrf}}"><button>Mark present</button></form>{% endif %}
+{% endif %}
+</main>
